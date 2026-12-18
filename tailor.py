@@ -12,6 +12,8 @@ load_dotenv()
 
 app = FastAPI()
 
+app.mount("/memes", FileResponse(directory="memes"), name="memes")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  
