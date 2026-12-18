@@ -1,0 +1,5 @@
+resume_template.docx
+venv/
+.env
+__pycache__/
+master_facts.txt

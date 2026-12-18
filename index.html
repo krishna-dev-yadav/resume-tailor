@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS Resume Tailor</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #f3f4f6;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 600px;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin: 16px 0 6px; }
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      height: 220px;
+      resize: vertical;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #374151; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    #status { margin-top: 14px; font-size: 0.9rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>ATS Resume Tailor</h1>
+    <form id="resumeForm">
+      <label for="jd">Paste Job Description</label>
+      <textarea id="jd" name="jd" placeholder="Paste the job description here..." required></textarea>
+      <button type="submit" id="submitBtn">Generate & Download Resume</button>
+      <div id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("resumeForm");
+    const btn = document.getElementById("submitBtn");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      status.textContent = "Tailoring your resume...";
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch("/generate", { method: "POST", body: formData });
+
+        if (!response.ok) throw new Error("Failed to generate resume.");
+
+        const disposition = response.headers.get("Content-Disposition");
+        const match = disposition && disposition.match(/filename="(.+)"/);
+        const filename = match ? match[1] : "Tailored_Resume.docx";
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+
+        status.textContent = "✅ Downloaded! Ready for the next job.";
+      } catch (err) {
+        status.textContent = "❌ Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate & Download Resume";
+      }
+    });
+  </script>
+</body>
+</html>

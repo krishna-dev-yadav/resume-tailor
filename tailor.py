@@ -1,0 +1,92 @@
+import io
+from docx import Document
+from dotenv import load_dotenv
+from fastapi import FastAPI, Form
+from fastapi.responses import FileResponse, StreamingResponse
+from google import genai
+from pydantic import BaseModel
+from datetime import datetime
+
+load_dotenv()
+
+app = FastAPI()
+
+class TailoredContent(BaseModel):
+    summary: str
+    bullet_1: str
+    bullet_2: str
+    bullet_3: str
+
+def generate_tailored_text(jd_text: str, master_facts: str) -> TailoredContent:
+    client = genai.Client()
+    prompt = f"""
+    You are an expert ATS resume writer. Rewrite the resume fields to match the Job Description.
+    STRICT RULES:
+    - Use ONLY real skills, tools, and experience found in MASTER_FACTS. Never hallucinate.
+    - Keep 'summary' in 52 words.
+    - Keep each bullet under 22 words, starting with a strong action verb.
+    - Mirror exact keywords from the Job Description where truthful.
+
+    JOB DESCRIPTION:
+    {jd_text}
+
+    MASTER FACTS:
+    {master_facts}
+    """
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt,
+        config={
+            "response_mime_type": "application/json",
+            "response_schema": TailoredContent,
+            "temperature": 0.2,
+        },
+    )
+    return TailoredContent.model_validate_json(response.text)
+
+def replace_placeholders(doc: Document, replacements: dict[str, str]) -> None:
+
+    for p in doc.paragraphs:
+        for key, val in replacements.items():
+            if key in p.text:
+                for run in p.runs:
+                    if key in run.text:
+                        run.text = run.text.replace(key, val)
+
+@app.get("/")
+async def serve_frontend():
+    return FileResponse("index.html")
+
+@app.post("/generate")
+async def generate_resume(jd: str = Form(...)):
+    # 1. Load your existing master file directly from the folder
+    doc = Document("resume_template.docx")
+
+    # 2. Extract your existing skills & experience from the file
+    full_resume_text = "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+
+    # 3. Generate tailored summary & bullets using Gemini
+    tailored = generate_tailored_text(jd, full_resume_text)
+
+    # 4. Replace placeholders inside a copy in RAM (never modifies your original file)
+    mapping = {
+        "{{SUMMARY}}": tailored.summary,
+        "{{BULLET_1}}": tailored.bullet_1,
+        "{{BULLET_2}}": tailored.bullet_2,
+        "{{BULLET_3}}": tailored.bullet_3,
+    }
+    replace_placeholders(doc, mapping)
+
+    # 5. Send the tailored .docx straight to your browser's Downloads folder
+    output_buffer = io.BytesIO()
+    doc.save(output_buffer)
+    output_buffer.seek(0)
+
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    filename = f"Tailored_Resume_{timestamp}.docx"
+
+    return StreamingResponse(
+        output_buffer,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
