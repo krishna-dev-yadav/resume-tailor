@@ -32,13 +32,15 @@ class TailoredContent(BaseModel):
 def generate_tailored_text(jd_text: str, master_facts: str) -> TailoredContent:
     client = genai.Client()
     prompt = f"""
-    You are an expert ATS resume writer. Rewrite the resume fields to match the Job Description.
+    You are an expert ATS resume writer specializing in AML, KYC, Fraud Operations, and Financial Crime Compliance.
+    Rewrite the resume fields to align with the Job Description.
+
     STRICT RULES:
-    - Use ONLY real skills, tools, and experience found in MASTER_FACTS. Never hallucinate.
-    - Keep 'summary' in 52 words.
-    - Keep each bullet under 22 words, starting with a strong action verb.
-    - Format SKILL_1, SKILL_2, SKILL_3, and SKILL_4 as 4 distinct skill categories covering all relevant required skills from the Job Description (e.g., "AML & Compliance: Transaction Monitoring, KYC/CDD, SAR Investigation, BSA/CTF").
-    - Mirror exact keywords from the Job Description where truthful.
+    - Use ONLY real skills, tools, metrics, and experience found in MASTER_FACTS. Never invent experience or metrics.
+    - Keep 'summary' between 45 and 55 words, positioning the candidate around the target role's core domain.
+    - Rewrite bullet_1, bullet_2, and bullet_3 under 24 words each, starting with a strong action verb and preserving real metrics (e.g., 25+ daily alerts, 98%+ quality SLA).
+    - Format SKILL_1, SKILL_2, SKILL_3, and SKILL_4 as 4 distinct skill categories covering all relevant required skills from the Job Description that match MASTER_FACTS (e.g., "AML & KYC Compliance: Transaction Monitoring, CDD/EDD, UBO Unwrapping, SAR/STR Drafting").
+    - Mirror exact ATS keywords and phrasing from the Job Description wherever truthful.
 
     JOB DESCRIPTION:
     {jd_text}
