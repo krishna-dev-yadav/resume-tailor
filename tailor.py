@@ -24,6 +24,10 @@ class TailoredContent(BaseModel):
     bullet_1: str
     bullet_2: str
     bullet_3: str
+    SKILL_1: str
+    SKILL_2: str
+    SKILL_3: str
+    SKILL_4: str
 
 def generate_tailored_text(jd_text: str, master_facts: str) -> TailoredContent:
     client = genai.Client()
@@ -82,6 +86,10 @@ async def generate_resume(jd: str = Form(...)):
         "{{BULLET_1}}": tailored.bullet_1,
         "{{BULLET_2}}": tailored.bullet_2,
         "{{BULLET_3}}": tailored.bullet_3,
+        "{{SKILL_1}}": tailored.SKILL_1,
+        "{{SKILL_2}}": tailored.SKILL_2,
+        "{{SKILL_3}}": tailored.SKILL_3,
+        "{{SKILL_4}}": tailored.SKILL_4
     }
     replace_placeholders(doc, mapping)
 
