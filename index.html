@@ -14,6 +14,14 @@
       padding: 40px 16px;
       margin: 0;
     }
+    .layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 960px;
+      justify-content: center;
+    }
     .card {
       background: #ffffff;
       width: 100%;
@@ -21,6 +29,30 @@
       padding: 32px;
       border-radius: 12px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .meme-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 320px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      display: block;
+      position: sticky;
+      top: 40px;
+    }
+    .meme-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+    .meme-caption {
+      margin: 12px 0 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #374151;
     }
     h1 { margin-top: 0; font-size: 1.5rem; }
     label { display: block; font-weight: 600; font-size: 0.9rem; margin: 16px 0 6px; }
@@ -48,29 +80,79 @@
     button:hover { background: #374151; }
     button:disabled { background: #9ca3af; cursor: not-allowed; }
     #status { margin-top: 14px; font-size: 0.9rem; text-align: center; }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; align-items: center; }
+      .meme-card { max-width: 600px; position: static; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>ATS Resume Tailor</h1>
-    <form id="resumeForm">
-      <label for="jd">Paste Job Description</label>
-      <textarea id="jd" name="jd" placeholder="Paste the job description here..." required></textarea>
-      <button type="submit" id="submitBtn">Generate & Download Resume</button>
-      <div id="status"></div>
-    </form>
+  <div class="layout">
+    <div class="card">
+      <h1>ATS Resume Tailor</h1>
+      <form id="resumeForm">
+        <label for="jd">Paste Job Description</label>
+        <textarea id="jd" name="jd" placeholder="Paste the job description here..." required></textarea>
+        <button type="submit" id="submitBtn">Generate & Download Resume</button>
+        <div id="status"></div>
+      </form>
+    </div>
+
+    <aside class="meme-card" id="memeCard">
+      <img id="memeImg" src="" alt="Status Meme" />
+      <p class="meme-caption" id="memeCaption"></p>
+    </aside>
   </div>
 
   <script>
     const form = document.getElementById("resumeForm");
     const btn = document.getElementById("submitBtn");
     const status = document.getElementById("status");
+    const memeImg = document.getElementById("memeImg");
+    const memeCaption = document.getElementById("memeCaption");
+
+    const HELLO_GIFS = [
+      "/memes/hello_1.gif",
+      "/memes/hello_2.gif",
+      "/memes/hello_3.gif",
+      "/memes/hello_4.gif",
+      "/memes/hello_5.gif"
+    ];
+
+    const WAIT_GIFS = [
+      "/memes/wait_1.gif",
+      "/memes/wait_2.gif",
+      "/memes/wait_3.gif",
+      "/memes/wait_4.gif",
+      "/memes/wait_5.gif"
+    ];
+
+    const SUCCESS_GIFS = [
+      "/memes/success_1.gif",
+      "/memes/success_2.gif",
+      "/memes/success_3.gif",
+      "/memes/success_4.gif",
+      "/memes/success_5.gif"
+    ];
+
+    function showRandomMeme(gifList, text) {
+      const pick = gifList[Math.floor(Math.random() * gifList.length)];
+      memeImg.src = pick;
+      memeCaption.textContent = text;
+    }
+
+    // 1. Show a random HELLO gif as soon as the page opens
+    showRandomMeme(HELLO_GIFS, "Hey! Paste a job description to get started.");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       btn.disabled = true;
       btn.textContent = "Generating...";
       status.textContent = "Tailoring your resume...";
+
+      // 2. Show a random WAITING gif while generating
+      showRandomMeme(WAIT_GIFS, "Cooking up your ATS resume...");
 
       try {
         const formData = new FormData(form);
@@ -93,8 +175,11 @@
         window.URL.revokeObjectURL(url);
 
         status.textContent = "✅ Downloaded! Ready for the next job.";
+        // 3. Swap to a random SUCCESS gif once downloaded
+        showRandomMeme(SUCCESS_GIFS, "Resume ready! Go land that interview!");
       } catch (err) {
         status.textContent = "❌ Error: " + err.message;
+        showRandomMeme(HELLO_GIFS, "Oops, something went wrong. Try again!");
       } finally {
         btn.disabled = false;
         btn.textContent = "Generate & Download Resume";
