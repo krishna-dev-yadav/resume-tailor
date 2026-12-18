@@ -6,11 +6,19 @@ from fastapi.responses import FileResponse, StreamingResponse
 from google import genai
 from pydantic import BaseModel
 from datetime import datetime
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
+)
 class TailoredContent(BaseModel):
     summary: str
     bullet_1: str
