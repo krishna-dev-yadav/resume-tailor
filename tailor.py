@@ -37,6 +37,7 @@ def generate_tailored_text(jd_text: str, master_facts: str) -> TailoredContent:
     - Use ONLY real skills, tools, and experience found in MASTER_FACTS. Never hallucinate.
     - Keep 'summary' in 52 words.
     - Keep each bullet under 22 words, starting with a strong action verb.
+    - Format SKILL_1, SKILL_2, SKILL_3, and SKILL_4 as 4 distinct skill categories covering all relevant required skills from the Job Description (e.g., "AML & Compliance: Transaction Monitoring, KYC/CDD, SAR Investigation, BSA/CTF").
     - Mirror exact keywords from the Job Description where truthful.
 
     JOB DESCRIPTION:
