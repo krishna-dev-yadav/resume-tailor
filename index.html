@@ -143,7 +143,7 @@
     }
 
     // 1. Show a random HELLO gif as soon as the page opens
-    showRandomMeme(HELLO_GIFS, "Hey! Paste a job description to get started.");
+    showRandomMeme(HELLO_GIFS, "Bhai Uper JD pest crega to kaam hoga.");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -152,13 +152,13 @@
       status.textContent = "Tailoring your resume...";
 
       // 2. Show a random WAITING gif while generating
-      showRandomMeme(WAIT_GIFS, "Cooking up your ATS resume...");
+      showRandomMeme(WAIT_GIFS, "Aj to Resume ki gand mardunga...");
 
       try {
         const formData = new FormData(form);
         const response = await fetch("/generate", { method: "POST", body: formData });
 
-        if (!response.ok) throw new Error("Failed to generate resume.");
+        if (!response.ok) throw new Error("Gand ka Guldasta bn gya.");
 
         const disposition = response.headers.get("Content-Disposition");
         const match = disposition && disposition.match(/filename="(.+)"/);
@@ -174,15 +174,15 @@
         a.remove();
         window.URL.revokeObjectURL(url);
 
-        status.textContent = "✅ Downloaded! Ready for the next job.";
+        status.textContent = "✅ Le bhi ho gya Pr Naukri to ni lgegi.";
         // 3. Swap to a random SUCCESS gif once downloaded
-        showRandomMeme(SUCCESS_GIFS, "Resume ready! Go land that interview!");
+        showRandomMeme(SUCCESS_GIFS, "Mahavir ki gand tod do!");
       } catch (err) {
         status.textContent = "❌ Error: " + err.message;
         showRandomMeme(HELLO_GIFS, "Oops, something went wrong. Try again!");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate & Download Resume";
+        btn.textContent = "Bhai Yaha Dba SB Mil jayega";
       }
     });
   </script>
