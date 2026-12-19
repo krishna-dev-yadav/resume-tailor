@@ -1,4 +1,5 @@
 import io
+from fastapi.staticfiles import StaticFiles
 from docx import Document
 from dotenv import load_dotenv
 from fastapi import FastAPI, Form
@@ -12,7 +13,7 @@ load_dotenv()
 
 app = FastAPI()
 
-app.mount("/memes", FileResponse(directory="memes"), name="memes")
+app.mount("/memes", StaticFiles(directory="memes"), name="memes")
 
 app.add_middleware(
     CORSMiddleware,
