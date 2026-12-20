@@ -117,7 +117,7 @@ async def generate_resume(
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = f"Tailored_Resume_{timestamp}.docx"
 
-    telegram_url=f"https://api.telegram.org{os.getenv("TELEGRAM_TOKEN")}/sendDocument"
+    telegram_url=f"https://api.telegram.org/bot{os.getenv("TELEGRAM_TOKEN")}/sendDocument"
     async with httpx2.AsyncClient(timeout=60.0) as client:
         response = await client.post(
               telegram_url,
