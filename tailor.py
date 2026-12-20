@@ -77,6 +77,40 @@ def replace_placeholders(doc: Document, replacements: dict[str, str]) -> None:
 async def serve_frontend():
     return FileResponse("index.html")
 
+@app.post("/download")
+async def download_resume(
+    jd: str = Form(...)
+):
+    doc = Document("resume_template.docx")
+   
+    full_resume_text = "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+   
+    tailored = generate_tailored_text(jd, full_resume_text)
+   
+    mapping = {
+           "{{SUMMARY}}": tailored.summary,
+           "{{BULLET_1}}": tailored.bullet_1,
+           "{{BULLET_2}}": tailored.bullet_2,
+           "{{BULLET_3}}": tailored.bullet_3,
+           "{{SKILL_1}}": tailored.SKILL_1,
+           "{{SKILL_2}}": tailored.SKILL_2,
+           "{{SKILL_3}}": tailored.SKILL_3,
+           "{{SKILL_4}}": tailored.SKILL_4
+       }
+    replace_placeholders(doc, mapping)
+   
+    output_buffer = io.BytesIO()
+    doc.save(output_buffer) 
+    output_buffer.seek(0)
+    return StreamingResponse(
+        output_buffer,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Content-Disposition": "attachment; filename=tailored_resume.docx"
+        }
+    )
+
+
 @app.post("/generate")
 async def generate_resume(
     jd: str = Form(...),
