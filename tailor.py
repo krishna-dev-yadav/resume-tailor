@@ -1,4 +1,6 @@
 import io
+import os
+import httpx2
 from fastapi.staticfiles import StaticFiles
 from docx import Document
 from dotenv import load_dotenv
@@ -76,8 +78,13 @@ async def serve_frontend():
     return FileResponse("index.html")
 
 @app.post("/generate")
-async def generate_resume(jd: str = Form(...)):
-    # 1. Load your existing master file directly from the folder
+async def generate_resume(
+    jd: str = Form(...),
+    jd_jobtitle: str = Form("Tailored Resume"),
+    jd_joburl: str = Form("")
+
+):
+
     doc = Document("resume_template.docx")
 
     # 2. Extract your existing skills & experience from the file
@@ -101,14 +108,36 @@ async def generate_resume(jd: str = Form(...)):
 
     # 5. Send the tailored .docx straight to your browser's Downloads folder
     output_buffer = io.BytesIO()
-    doc.save(output_buffer)
+    doc.save(output_buffer) 
     output_buffer.seek(0)
+
+    safe_name = "".join(c if c.isalnum() or c in " _-" else "" for c in jd_jobtitle).strip().replace(" ", "_")[:50] or "Tailored_Resume"
+    caption_text = f"📌 {jd_jobtitle}\n🔗 {jd_joburl}" if jd_joburl else f"📌 {jd_jobtitle}"
 
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = f"Tailored_Resume_{timestamp}.docx"
 
+    telegram_url=f"https://api.telegram.org{os.getenv("TELEGRAM_TOKEN")}/sendDocument"
+    async with httpx2.AsyncClient(timeout=60.0) as client:
+        response = await client.post(
+              telegram_url,
+            data={
+                "chat_id": os.getenv("TELEGRAM_CHAT_ID"),
+                "caption": caption_text
+            },
+            files={
+                "document": (
+                    f"{safe_name}.docx",
+                    output_buffer,
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                )
+            }
+        )
+        response.raise_for_status()
+
+    output_buffer.seek(0)
     return StreamingResponse(
-        output_buffer,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-    )
+    output_buffer,
+    media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    headers={"Content-Disposition": f"attachment; filename={filename}"}
+)
