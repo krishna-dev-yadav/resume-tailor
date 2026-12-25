@@ -164,9 +164,4 @@ async def generate_resume(
         )
         response.raise_for_status()
 
-    output_buffer.seek(0)
-    return StreamingResponse(
-    output_buffer,
-    media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    headers={"Content-Disposition": f"attachment; filename={filename}"}
-)
+        return {"status": "sent", "filename": filename}
