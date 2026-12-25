@@ -114,6 +114,8 @@ async def downlaod(
 @app.post("/Telegram")
 async def generate_resume(
     jd: str = Form(...),
+    jd_title: str = Form("Tailored Resume"),
+    jd_url: str = Form(""),
 ):
 
     doc = Document("resume_template.docx")
@@ -148,6 +150,8 @@ async def generate_resume(
               telegram_url,
             data={
                 "chat_id": os.getenv("TELEGRAM_CHAT_ID"),
+                "caption": f"📄 {jd_title}\n🔗 {jd_url}" if jd_url else f"📄 {jd_title}"
+
                 
             },
             files={
