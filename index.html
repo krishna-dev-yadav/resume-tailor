@@ -94,7 +94,8 @@
       <form id="resumeForm">
         <label for="jd">Paste Job Description</label>
         <textarea id="jd" name="jd" placeholder="Paste the job description here..." required></textarea>
-        <button type="submit" id="submitBtn">Kalu ka muh smjh ke dba do</button>
+        <button type="submit" id="submitBtn">Download</button>
+        <button type="submit" id = "teleBtn">Send to Telegram</button>
         <div id="status"></div>
       </form>
     </div>
@@ -111,6 +112,7 @@
     const status = document.getElementById("status");
     const memeImg = document.getElementById("memeImg");
     const memeCaption = document.getElementById("memeCaption");
+    const sendTele = document.getElementById("teleBtn")
 
     const HELLO_GIFS = [
       "/memes/hello_1.gif",
