@@ -77,8 +77,8 @@ def replace_placeholders(doc: Document, replacements: dict[str, str]) -> None:
 async def serve_frontend():
     return FileResponse("index.html")
 
-@app.post("/download")
-async def download_resume(
+@app.post("/generate")
+async def downlaod(
     jd: str = Form(...)
 ):
     doc = Document("resume_template.docx")
@@ -111,23 +111,17 @@ async def download_resume(
     )
 
 
-@app.post("/generate")
+@app.post("/Telegram")
 async def generate_resume(
     jd: str = Form(...),
-    jd_jobtitle: str = Form("Tailored Resume"),
-    jd_joburl: str = Form("")
-
 ):
 
     doc = Document("resume_template.docx")
 
-    # 2. Extract your existing skills & experience from the file
     full_resume_text = "\n".join(p.text for p in doc.paragraphs if p.text.strip())
 
-    # 3. Generate tailored summary & bullets using Gemini
     tailored = generate_tailored_text(jd, full_resume_text)
 
-    # 4. Replace placeholders inside a copy in RAM (never modifies your original file)
     mapping = {
         "{{SUMMARY}}": tailored.summary,
         "{{BULLET_1}}": tailored.bullet_1,
@@ -140,28 +134,25 @@ async def generate_resume(
     }
     replace_placeholders(doc, mapping)
 
-    # 5. Send the tailored .docx straight to your browser's Downloads folder
     output_buffer = io.BytesIO()
     doc.save(output_buffer) 
     output_buffer.seek(0)
 
-    safe_name = "".join(c if c.isalnum() or c in " _-" else "" for c in jd_jobtitle).strip().replace(" ", "_")[:50] or "Tailored_Resume"
-    caption_text = f"📌 {jd_jobtitle}\n🔗 {jd_joburl}" if jd_joburl else f"📌 {jd_jobtitle}"
 
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = f"Tailored_Resume_{timestamp}.docx"
 
-    telegram_url=f"https://api.telegram.org/bot{os.getenv("TELEGRAM_TOKEN")}/sendDocument"
+    telegram_url=f"https://api.telegram.org/bot{os.getenv('TELEGRAM_TOKEN')}/sendDocument"
     async with httpx2.AsyncClient(timeout=60.0) as client:
         response = await client.post(
               telegram_url,
             data={
                 "chat_id": os.getenv("TELEGRAM_CHAT_ID"),
-                "caption": caption_text
+                
             },
             files={
                 "document": (
-                    f"{safe_name}.docx",
+                    filename,
                     output_buffer,
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 )
